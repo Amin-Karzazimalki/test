@@ -2,134 +2,100 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Curseur style LQVE-like</title>
+  <title>Curseur custom style portfolio</title>
   <style>
-    :root {
-      --cursor-size: 8px;
-      --ring-size: 36px;
-      --color: #ffffff;
-    }
-
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      cursor: none !important;
+      cursor: none !important; /* cache le curseur natif */
     }
 
     body {
       height: 100vh;
       background: #000;
-      font-family: system-ui, sans-serif;
-      color: white;
       overflow: hidden;
     }
 
-    .cursor-main,
-    .cursor-ring {
-      position: fixed;
-      pointer-events: none;
-      z-index: 9999;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      will-change: transform;
-    }
-
-    .cursor-main {
-      width: var(--cursor-size);
-      height: var(--cursor-size);
-      background: var(--color);
-      mix-blend-mode: difference;
-      transition: transform 0.08s ease-out;
-    }
-
-    .cursor-ring {
-      width: var(--ring-size);
-      height: var(--ring-size);
-      border: 1px solid var(--color);
-      opacity: 0.4;
-      transition: all 0.45s cubic-bezier(0.165, 0.84, 0.44, 1);
-    }
-
-    .cursor-main.hover,
-    .cursor-ring.hover {
-      transform: translate(-50%, -50%) scale(0);
-    }
-
-    .cursor-ring.hover {
-      transform: translate(-50%, -50%) scale(2.2);
-      opacity: 0.15;
-      border-color: var(--color);
-      background: rgba(255,255,255,0.08);
-    }
-
-    a, button, [role="button"] {
-      position: relative;
+    a {
       color: white;
+      font-size: 4rem;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       text-decoration: none;
-      font-size: 3rem;
-      padding: 1rem 2rem;
-      display: inline-block;
+    }
+
+    .cursor {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      mix-blend-mode: difference; /* effet sympa sur fond noir */
+      transition: transform 0.15s ease-out;
+    }
+
+    .cursor-follower {
+      position: fixed;
+      width: 40px;
+      height: 40px;
+      border: 1px solid white;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9998;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cursor-follower.hovered {
+      transform: translate(-50%, -50%) scale(2.5);
+      background: rgba(255,255,255,0.15);
+    }
+
+    .cursor.hovered {
+      transform: translate(-50%, -50%) scale(0.4);
     }
   </style>
 </head>
 <body>
 
-  <div class="cursor-main"></div>
-  <div class="cursor-ring"></div>
+  <div class="cursor"></div>
+  <div class="cursor-follower"></div>
 
-  <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
-    <a href="#">Hover ici</a>
-    <p style="margin-top:2rem; font-size:1.2rem; opacity:0.7;">(essaie sur mobile → curseur désactivé)</p>
-  </div>
+  <a href="#">Hover me</a>
 
   <script>
-    const main = document.querySelector('.cursor-main');
-    const ring = document.querySelector('.cursor-ring');
-    let mouseX = 0, mouseY = 0;
-    let ringX = 0, ringY = 0;
-    const speed = 0.08; // délai du ring (plus petit = plus rapide)
+    const cursor = document.querySelector('.cursor');
+    const follower = document.querySelector('.cursor-follower');
 
-    // Position instantanée pour le dot central
-    document.addEventListener('mousemove', e => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      main.style.left = mouseX + 'px';
-      main.style.top  = mouseY + 'px';
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+
+      // Le follower suit avec un léger délai (plus fluide)
+      setTimeout(() => {
+        follower.style.left = e.clientX + 'px';
+        follower.style.top  = e.clientY + 'px';
+      }, 60);
     });
 
-    // Animation fluide du ring (lerp)
-    function animate() {
-      ringX += (mouseX - ringX) * speed;
-      ringY += (mouseY - ringY) * speed;
-
-      ring.style.left = ringX + 'px';
-      ring.style.top  = ringY + 'px';
-
-      requestAnimationFrame(animate);
-    }
-    animate();
-
-    // Hover effect
-    const hoverables = document.querySelectorAll('a, button, [role="button"], [data-hover]');
-    hoverables.forEach(el => {
+    // Effet au survol des liens (ou autres éléments interactifs)
+    const links = document.querySelectorAll('a, button, [data-hover]');
+    links.forEach(el => {
       el.addEventListener('mouseenter', () => {
-        main.classList.add('hover');
-        ring.classList.add('hover');
+        cursor.classList.add('hovered');
+        follower.classList.add('hovered');
       });
       el.addEventListener('mouseleave', () => {
-        main.classList.remove('hover');
-        ring.classList.remove('hover');
+        cursor.classList.remove('hovered');
+        follower.classList.remove('hovered');
       });
     });
-
-    // Désactive sur mobile/touch
-    if ('ontouchstart' in window) {
-      document.body.classList.add('touch');
-      main.style.display = 'none';
-      ring.style.display = 'none';
-    }
   </script>
 </body>
 </html>
