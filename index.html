@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Curseur style LQVE-like</title>
+  <style>
+    :root {
+      --cursor-size: 8px;
+      --ring-size: 36px;
+      --color: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none !important;
+    }
+
+    body {
+      height: 100vh;
+      background: #000;
+      font-family: system-ui, sans-serif;
+      color: white;
+      overflow: hidden;
+    }
+
+    .cursor-main,
+    .cursor-ring {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      will-change: transform;
+    }
+
+    .cursor-main {
+      width: var(--cursor-size);
+      height: var(--cursor-size);
+      background: var(--color);
+      mix-blend-mode: difference;
+      transition: transform 0.08s ease-out;
+    }
+
+    .cursor-ring {
+      width: var(--ring-size);
+      height: var(--ring-size);
+      border: 1px solid var(--color);
+      opacity: 0.4;
+      transition: all 0.45s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .cursor-main.hover,
+    .cursor-ring.hover {
+      transform: translate(-50%, -50%) scale(0);
+    }
+
+    .cursor-ring.hover {
+      transform: translate(-50%, -50%) scale(2.2);
+      opacity: 0.15;
+      border-color: var(--color);
+      background: rgba(255,255,255,0.08);
+    }
+
+    a, button, [role="button"] {
+      position: relative;
+      color: white;
+      text-decoration: none;
+      font-size: 3rem;
+      padding: 1rem 2rem;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor-main"></div>
+  <div class="cursor-ring"></div>
+
+  <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
+    <a href="#">Hover ici</a>
+    <p style="margin-top:2rem; font-size:1.2rem; opacity:0.7;">(essaie sur mobile → curseur désactivé)</p>
+  </div>
+
+  <script>
+    const main = document.querySelector('.cursor-main');
+    const ring = document.querySelector('.cursor-ring');
+    let mouseX = 0, mouseY = 0;
+    let ringX = 0, ringY = 0;
+    const speed = 0.08; // délai du ring (plus petit = plus rapide)
+
+    // Position instantanée pour le dot central
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      main.style.left = mouseX + 'px';
+      main.style.top  = mouseY + 'px';
+    });
+
+    // Animation fluide du ring (lerp)
+    function animate() {
+      ringX += (mouseX - ringX) * speed;
+      ringY += (mouseY - ringY) * speed;
+
+      ring.style.left = ringX + 'px';
+      ring.style.top  = ringY + 'px';
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Hover effect
+    const hoverables = document.querySelectorAll('a, button, [role="button"], [data-hover]');
+    hoverables.forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        main.classList.add('hover');
+        ring.classList.add('hover');
+      });
+      el.addEventListener('mouseleave', () => {
+        main.classList.remove('hover');
+        ring.classList.remove('hover');
+      });
+    });
+
+    // Désactive sur mobile/touch
+    if ('ontouchstart' in window) {
+      document.body.classList.add('touch');
+      main.style.display = 'none';
+      ring.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
